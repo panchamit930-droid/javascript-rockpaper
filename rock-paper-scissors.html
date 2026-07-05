@@ -10,8 +10,15 @@
     <button onclick="playGame('rock')">Rock</button>
     <button onclick="playGame('paper')">Paper</button>
     <button onclick="playGame('scissors')">Scissors</button>
+    <button onclick="handleScore()">Reset Score</button>
 
     <script>
+      const score = JSON.parse(localStorage.getItem('score')) || {
+        wins:0,
+        loses:0,
+        ties:0
+      }
+
       function playGame(playerMove) {
         const comMove = pickComputerMove();
 
@@ -22,7 +29,7 @@
           } else if (comMove === "paper") {
             result = "You Win!";
           } else if (comMove === "scissors") {
-            result = "Tie";
+            result = "Tie!";
           }
         } else if (playerMove === "paper") {
           if (comMove === "rock") {
@@ -34,7 +41,7 @@
           }
         } else if (playerMove === "rock") {
           if (comMove === "rock") {
-            result = "Tie";
+            result = "Tie!";
           } else if (comMove === "paper") {
             result = "You lose!";
           } else if (comMove === "scissors") {
@@ -42,10 +49,29 @@
           }
         }
 
+        if (result === "You Win!") {
+          score.wins += 1;
+        } else if (result === "You lose!") {
+          score.loses += 1;
+        } else if (result === "Tie!") {
+          score.ties += 1;
+        }
+
+        localStorage.setItem('score', JSON.stringify(score));
+
         alert(
-          `You picked ${playerMove}, computer picked ${comMove}, ${result}`,
+          `You picked ${playerMove}, computer picked ${comMove}, ${result}
+Wins:${score.wins}, Losses:${score.loses}, Ties:${score.ties}`,
         );
       }
+
+      const handleScore = () => {
+        score.wins = 0;
+        score.loses = 0;
+        score.ties = 0;
+        localStorage.removeItem('score')
+        alert("The score has been reset!");
+      };
 
       function pickComputerMove() {
         const randomNumber = Math.random();
